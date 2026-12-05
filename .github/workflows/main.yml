@@ -1,0 +1,15 @@
+name: Build 3dsx
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -o melonmotion.zip
+      - run: >
+          docker run --rm -v "$PWD/melonmotion:/src" -w /src devkitpro/devkitarm
+          bash -c "test -f /opt/devkitpro/portlibs/3ds/include/png.h || dkp-pacman -Sy --noconfirm 3ds-libpng; make"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: melonmotion-3dsx
+          path: melonmotion/melonmotion.3dsx
